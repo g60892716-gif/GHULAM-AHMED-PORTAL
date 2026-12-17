@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHULAM AHMED PORTAL</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    color: #263b36;
+}
+
+.sidebar {
+    position: fixed;
+    width: 245px;
+    height: 100vh;
+    background: #174638;
+    color: white;
+    padding: 24px 15px;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.logo span {
+    color: #64d9a0;
+}
+
+.sidebar a {
+    display: block;
+    padding: 13px;
+    color: #d8e9e2;
+    text-decoration: none;
+    border-radius: 7px;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #286b55;
+    color: white;
+}
+
+.main {
+    margin-left: 245px;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+header input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-width: 280px;
+    width: 100%;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000008;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #71827c;
+}
+
+.number {
+    font-size: 30px;
+    font-weight: bold;
+    color: #24765a;
+    margin-top: 12px;
+}
+
+.panel {
+    margin-top: 22px;
+    overflow-x: auto;
+}
+
+.panel h3 {
+    margin-bottom: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
+
+td, th {
+    text-align: left;
+    padding: 13px;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    color: #174638;
+    background: #f5faf7;
+}
+
+button {
+    background: #237457;
+    color: white;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+button:hover {
+    background: #174638;
+}
+
+.delete-btn {
+    background: #d94343;
+}
+
+.delete-btn:hover {
+    background: #a92323;
+}
+
+.edit-btn {
+    background: #3975bd;
+}
+
+.form input, .form select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+}
+
+.welcome {
+    color: #64766f;
+    line-height: 1.7;
+}
+
+.badge {
+    background: #e2f5e9;
+    color: #237457;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width: 65px;
+        padding: 12px 5px;
+        z-index: 10;
+    }
+
+    .logo {
+        font-size: 10px;
+        overflow: hidden;
+    }
+
+    .sidebar a {
+        font-size: 0;
+        text-align: center;
+        padding: 13px 5px;
+    }
+
+    .sidebar a:first-letter {
+        font-size: 19px;
+    }
+
+    .main {
+        margin-left: 65px;
+        padding: 12px;
+    }
+
+    header h2 {
+        font-size: 17px;
+    }
+
+    header input {
+        max-width: 150px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+<div class="logo">
+GHULAM <span>AHMED</span>
+<br>PORTAL
+</div>
+
+<a class="active" data-page="Dashboard">🏠 Dashboard</a>
+<a data-page="Students">👨‍🎓 Students</a>
+<a data-page="Teachers">👨‍🏫 Teachers</a>
+<a data-page="Courses">📚 Courses</a>
+<a data-page="Lectures">🎥 Lectures</a>
+<a data-page="Assignments">📝 Assignments</a>
+<a data-page="Exams">📋 Examinations</a>
+<a data-page="Results">📊 Results</a>
+<a data-page="Attendance">📅 Attendance</a>
+<a data-page="Certificates">🏆 Certificates</a>
+<a data-page="Messages">✉ Messages</a>
+<a data-page="Reports">📈 Reports</a>
+<a data-page="Settings">⚙ Settings</a>
+<a data-page="Profile">👤 Profile</a>
+<a data-page="Login">↪ Logout</a>
+
+</aside>
+
+<main class="main">
+
+<header>
+<h2 id="pageTitle">Dashboard</h2>
+<input id="search" placeholder="Search..." oninput="renderPage()">
+</header>
+
+<div id="content"></div>
+
+</main>
+
+<script>
+
+// WEBSITE DATABASE
+
+const pageFields = {
+Students: ["Student Name", "Email", "Course"],
+Teachers: ["Teacher Name", "Email", "Subject"],
+Courses: ["Course Name", "Duration", "Status"],
+Lectures: ["Lecture Name", "Course", "Status"],
+Assignments: ["Assignment", "Due Date", "Status"],
+Exams: ["Exam Name", "Date", "Status"],
+Results: ["Student", "Course", "Marks"],
+Attendance: ["Student", "Date", "Status"],
+Certificates: ["Student", "Course", "Status"],
+Messages: ["Message", "Date", "Status"],
+Reports: ["Report Name", "Date", "Status"]
+};
+
+const defaultData = {
+Students: [
+["Ahmed Ali", "ahmed@example.com", "Computer"],
+["Student Demo", "student@example.com", "IT"]
+],
+Teachers: [
+["Teacher Demo", "teacher@example.com", "Computer Science"]
+],
+Courses: [
+["Computer Fundamentals", "3 Months", "Active"],
+["MS Office", "2 Months", "Active"],
+["Web Designing", "4 Months", "Active"]
+],
+Lectures: [
+["Introduction", "Computer Fundamentals", "Available"]
+],
+Assignments: [
+["HTML Assignment", "20 Dec", "Pending"]
+],
+Exams: [
+["Computer Test", "25 Dec", "Upcoming"]
+],
+Results: [
+["Ahmed Ali", "Computer", "85"]
+],
+Attendance: [
+["Ahmed Ali", "17 Dec", "Present"]
+],
+Certificates: [
+["Ahmed Ali", "MS Office", "Issued"]
+],
+Messages: [
+["Welcome to Ghulam Ahmed Portal", "17 Dec", "New"]
+],
+Reports: [
+["Student Report", "17 Dec", "Ready"]
+]
+};
+
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("ghulamAhmedData"));
+        return saved && typeof saved === "object"
+            ? {...structuredClone(defaultData), ...saved}
+            : structuredClone(defaultData);
+    } catch {
+        return structuredClone(defaultData);
+    }
+}
+
+let data = loadData();
+let currentPage = "Dashboard";
+
+function saveData() {
+    localStorage.setItem("ghulamAhmedData", JSON.stringify(data));
+}
+
+// SAFE HTML DISPLAY
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// DASHBOARD
+
+function dashboard() {
+
+    return `
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Students</h3>
+            <div class="number">${data.Students.length}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Teachers</h3>
+            <div class="number">${data.Teachers.length}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Courses</h3>
+            <div class="number">${data.Courses.length}</div>
+        </div>
+
+        <div class="card">
+            <h3>Active Exams</h3>
+            <div class="number">${data.Exams.filter(x => String(x[2]).toLowerCase() === "upcoming").length}</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h3>Welcome to GHULAM AHMED PORTAL</h3>
+        <p class="welcome">
+        Your professional educational management dashboard.
+        Manage students, teachers, courses, examinations
+        and learning activities from one place.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h3>Recent Courses</h3>
+        ${makeTable("Courses", false)}
+    </div>
+
+    <div class="panel">
+        <h3>Recent Students</h3>
+        ${makeTable("Students", false)}
+    </div>
+    `;
+}
+
+// TABLE GENERATOR
+
+function makeTable(name, actions = true) {
+
+    const fields = pageFields[name];
+    const query = document.getElementById("search").value.toLowerCase();
+
+    let rows = data[name] || [];
+
+    if (query) {
+        rows = rows.filter(row =>
+            row.join(" ").toLowerCase().includes(query)
+        );
+    }
+
+    return `
+    <table>
+        <thead>
+            <tr>
+                ${fields.map(f => `<th>${escapeHTML(f)}</th>`).join("")}
+                ${actions ? "<th>Action</th>" : ""}
+            </tr>
+        </thead>
+
+        <tbody>
+            ${rows.map(row => {
+
+                const originalIndex = data[name].indexOf(row);
+
+                return `
+                <tr>
+                    ${row.map(v => `<td>${escapeHTML(v)}</td>`).join("")}
+
+                    ${actions ? `
+                    <td>
+                        <button class="edit-btn"
+                        onclick="editRow('${name}',${originalIndex})">
+                        Edit
+                        </button>
+
+                        <button class="delete-btn"
+                        onclick="deleteRow('${name}',${originalIndex})">
+                        Delete
+                        </button>
+                    </td>
+                    ` : ""}
+                </tr>
+                `;
+            }).join("")}
+
+            ${rows.length === 0 ? `
+            <tr>
+                <td colspan="${fields.length + (actions ? 1 : 0)}">
+                No records found.
+                </td>
+            </tr>` : ""}
+        </tbody>
+    </table>
+    `;
+}
+
+// PAGE NAVIGATION
+
+function showPage(name, el) {
+
+    currentPage = name;
+
+    document.getElementById("pageTitle").innerText = name;
+
+    document.querySelectorAll(".sidebar a").forEach(a => {
+        a.classList.remove("active");
+    });
+
+    if (el) el.classList.add("active");
+
+    document.getElementById("search").value = "";
+
+    renderPage();
+}
+
+function renderPage() {
+
+    let html = "";
+
+    if (currentPage === "Dashboard") {
+        html = dashboard();
+    }
+
+    else if (currentPage === "Login") {
+
+        html = `
+        <div class="panel form">
+            <h3>Ghulam Ahmed Portal Login</h3>
+
+            <input id="email" type="email" placeholder="Email Address" required>
+
+            <input id="password" type="password" placeholder="Password" required>
+
+            <button onclick="login()">Login</button>
+
+            <p id="loginMessage"></p>
+
+            <p class="welcome">
+            Frontend demonstration only.
+            Real login requires a secure authentication backend.
+            </p>
+        </div>
+        `;
+    }
+
+    else if (currentPage === "Profile" || currentPage === "Settings") {
+
+        html = `
+        <div class="panel">
+            <h3>${escapeHTML(currentPage)}</h3>
+            <p class="welcome">
+            Welcome to Ghulam Ahmed Portal.
+            Account information and portal preferences.
+            </p>
+        </div>
+        `;
+    }
+
+    else if (pageFields[currentPage]) {
+
+        html = `
+        <div class="panel">
+
+            <h3>${escapeHTML(currentPage)} Management</h3>
+
+            <button onclick="addRow('${currentPage}')">
+            + Add New
+            </button>
+
+            <br><br>
+
+            ${makeTable(currentPage)}
+
+        </div>
+        `;
+    }
+
+    document.getElementById("content").innerHTML = html;
+}
+
+// ADD RECORD
+
+function addRow(name) {
+
+    const fields = pageFields[name];
+
+    let values = [];
+
+    for (const field of fields) {
+
+        const value = prompt("Enter " + field);
+
+        if (value === null || !value.trim()) {
+            alert("All fields are required.");
+            return;
+        }
+
+        values.push(value.trim());
+    }
+
+    data[name].push(values);
+
+    saveData();
+    renderPage();
+
+    alert("New record added successfully!");
+}
+
+// EDIT RECORD
+
+function editRow(name, index) {
+
+    const oldRow = data[name][index];
+
+    if (!oldRow) return;
+
+    let updated = [];
+
+    for (let i = 0; i < pageFields[name].length; i++) {
+
+        const value = prompt(
+            "Edit " + pageFields[name][i],
+            oldRow[i]
+        );
+
+        if (value === null) return;
+
+        if (!value.trim()) {
+            alert("Field cannot be empty.");
+            return;
+        }
+
+        updated.push(value.trim());
+    }
+
+    data[name][index] = updated;
+
+    saveData();
+    renderPage();
+
+    alert("Record updated successfully!");
+}
+
+// DELETE RECORD
+
+function deleteRow(name, index) {
+
+    if (confirm("Are you sure you want to delete this record?")) {
+
+        data[name].splice(index, 1);
+
+        saveData();
+        renderPage();
+
+        alert("Record deleted successfully!");
+    }
+}
+
+// LOGIN DEMO
+
+function login() {
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("loginMessage");
+
+    if (!email || !password) {
+        message.innerText = "Please enter email and password.";
+        return;
+    }
+
+    message.innerText =
+    "This is a frontend demo. Connect a secure authentication backend for real login.";
+}
+
+// SIDEBAR EVENTS
+
+document.querySelectorAll(".sidebar a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        showPage(this.dataset.page, this);
+
+    });
+
+});
+
+// START WEBSITE
+
+showPage(
+    "Dashboard",
+    document.querySelector('.sidebar a[data-page="Dashboard"]')
+);
+
+</script>
+
+</body>
+</html>
